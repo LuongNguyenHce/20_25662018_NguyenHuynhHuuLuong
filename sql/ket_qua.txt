@@ -1,0 +1,15 @@
+3.55.0
+Thực đơn [('Trà sữa ô long', 29000), ('Sữa khoai môn', 32000), ('Matcha sữa tươi', 35000)]
+Chi tiết đơn [('L', 50, 50, 2, 39000, 78000), ('M', 30, 100, 1, 29000, 29000)]
+DB01 OK [(2, 3, 107000)]
+DB02 REJECTED CHECK constraint failed: qty BETWEEN 1 AND 20
+DB03 REJECTED CHECK constraint failed: sugar IN (0,30,50,70,100)
+DB04 REJECTED UNIQUE constraint failed: item_extras.item_id, item_extras.extra_id
+DB05 REJECTED FOREIGN KEY constraint failed
+DB06 REJECTED UNIQUE constraint failed: orders.request_id
+DB07 OK [(2, 3, 107000)]
+DB08 REJECTED CHECK constraint failed: qty BETWEEN 1 AND 20
+DB08 OK [(0,)]
+DB09 OK [1, 0]
+Sau phép nối [(1, 'TC', 92000), (1, 'TH', 92000), (2, None, 29000)]
+DB10 OK ([(213000,)], [(2, 3, 121000)])
