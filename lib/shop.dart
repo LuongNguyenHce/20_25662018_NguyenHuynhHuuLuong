@@ -2,7 +2,13 @@ typedef Drink = ({String id, String name, int price});
 const menu = <Drink>[
   (id: 'OL', name: 'Trà sữa ô long', price: 29000),
   (id: 'MA', name: 'Matcha sữa tươi', price: 35000),
+  (id: 'DA', name: 'Trà đào cam sả', price: 33000),
   (id: 'KM', name: 'Sữa khoai môn', price: 32000),
+  (id: 'MD', name: 'Matcha dâu tươi', price: 42000),
+  (id: 'DD', name: 'Sữa tươi đường đen', price: 36000),
+  (id: 'XO', name: 'Trà xoài nhiệt đới', price: 37000),
+  (id: 'CC', name: 'Ca cao kem muối', price: 39000),
+  (id: 'VA', name: 'Trà vải hoa hồng', price: 35000),
 ];
 
 List<Drink> search(String query) {

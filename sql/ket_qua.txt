@@ -1,5 +1,5 @@
 3.55.0
-Thực đơn [('Trà sữa ô long', 29000), ('Sữa khoai môn', 32000), ('Matcha sữa tươi', 35000)]
+Thực đơn [('Trà sữa ô long', 29000), ('Sữa khoai môn', 32000), ('Trà đào cam sả', 33000), ('Matcha sữa tươi', 35000), ('Trà vải hoa hồng', 35000), ('Sữa tươi đường đen', 36000), ('Trà xoài nhiệt đới', 37000), ('Ca cao kem muối', 39000), ('Matcha dâu tươi', 42000)]
 Chi tiết đơn [('L', 50, 50, 2, 39000, 78000), ('M', 30, 100, 1, 29000, 29000)]
 DB01 OK [(2, 3, 107000)]
 DB02 REJECTED CHECK constraint failed: qty BETWEEN 1 AND 20

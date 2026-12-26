@@ -50,7 +50,7 @@ void main() {
   test('Tìm kiếm', () {
     expect(search('  Ô LONG  ').single.id, 'OL');
     expect(search('cà phê'), isEmpty);
-    expect(search(''), hasLength(3));
+    expect(search(''), hasLength(9));
   });
 
   test('Bỏ ly cuối', () {

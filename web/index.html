@@ -1,5 +1,34 @@
 <!doctype html>
-<html lang="vi"><head><base href="$FLUTTER_BASE_HREF">
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Trà Mây</title></head>
-<body><script src="flutter_bootstrap.js" async></script></body></html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trà Mây · Trà sữa & Matcha</title>
+<meta name="theme-color" content="#144e3c">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap row">
+<button class="brand" onclick="home()"><svg viewBox="0 0 60 48" width="49" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M23 36H14a11 11 0 0 1 0-22 16 16 0 0 1 31 2 10 10 0 0 1 1 20h-6"/><path fill="currentColor" stroke-width="1" d="M31 42Q30 22 47 22Q44 36 31 42M31 42Q29 27 15 26Q17 39 31 42"/></svg>Trà Mây</button>
+<nav><button onclick="home()" class="on">Trang chủ</button><button onclick="browse()">Thực đơn</button><button onclick="promo()">Ưu đãi</button><button onclick="orders()">Đơn của tôi</button></nav>
+<div class="row actions"><button class="round" onclick="favorites()" aria-label="Yêu thích" data-icon="heart"></button><button class="primary" onclick="basket()"><i data-icon="bag"></i><span>Giỏ hàng</span><b id="count">0</b></button><button class="round mobile" aria-label="Menu" onclick="links()" data-icon="menu"></button></div>
+</div></header>
+<main class="wrap">
+<section id="hero">
+<div class="scene"></div>
+<div class="copy"><div class="eyebrow"><i data-icon="leaf"></i> TRÀ MÂY SIGNATURE</div>
+<h1>Đậm vị trà,<br><em>nhẹ như mây.</em></h1>
+<p>Trà ủ thơm, sữa béo dịu. Chọn vị bạn thích,<br> thêm chút ngọt theo cách riêng.</p>
+<button class="primary" onclick="browse()">Chọn món ngay <i data-icon="arrow"></i></button>
+</div>
+</section>
+<section id="menu">
+<div class="title"><h2>Thực đơn nhà Mây</h2><label class="search"><i data-icon="search"></i><input type="search" id="query" placeholder="Tìm món bạn thích..." aria-label="Tìm món" oninput="render()"></label></div>
+<div class="filters"><div id="tabs"></div><label class="sort"><i data-icon="sort"></i><select id="sort" onchange="render()" aria-label="Sắp xếp"><option>Gợi ý của Mây</option><option>Giá thấp đến cao</option><option>Giá cao đến thấp</option><option>Tên A – Z</option></select></label></div>
+<div id="grid"></div>
+</section>
+</main>
+<footer><div class="wrap row"><div><strong>Trà Mây</strong><p>Đặt trước · Nhận và thanh toán tại quầy</p></div><button onclick="orders()">Đơn của tôi</button><button onclick="promo()">Ưu đãi</button><button onclick="orders(true)">Quầy pha chế · Demo</button></div></footer>
+<dialog id="modal" aria-labelledby="heading"></dialog><div id="toast" role="status"></div>
+<script src="store.js"></script>
+<script src="flutter_bootstrap.js" async></script>
+</body></html>
