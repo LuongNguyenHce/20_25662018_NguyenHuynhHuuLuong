@@ -24,11 +24,13 @@
 <section id="menu">
 <div class="title"><h2>Thực đơn nhà Mây</h2><label class="search"><i data-icon="search"></i><input type="search" id="query" placeholder="Tìm món bạn thích..." aria-label="Tìm món" oninput="render()"></label></div>
 <div class="filters"><div id="tabs"></div><label class="sort"><i data-icon="sort"></i><select id="sort" onchange="render()" aria-label="Sắp xếp"><option>Gợi ý của Mây</option><option>Giá thấp đến cao</option><option>Giá cao đến thấp</option><option>Tên A – Z</option></select></label></div>
-<div id="grid"></div>
+<div id="cloud" class="hint" role="status" style="margin-bottom:14px"></div><div id="grid"></div>
 </section>
 </main>
-<footer><div class="wrap row"><div><strong>Trà Mây</strong><p>Đặt trước · Nhận và thanh toán tại quầy</p></div><button onclick="orders()">Đơn của tôi</button><button onclick="promo()">Ưu đãi</button><button onclick="orders(true)">Quầy pha chế · Demo</button></div></footer>
+<footer><div class="wrap row"><div><strong>Trà Mây</strong><p>Đặt trước · Nhận và thanh toán tại quầy</p></div><button onclick="orders()">Đơn của tôi</button><button onclick="promo()">Ưu đãi</button><button onclick="orders(true)">Quầy pha chế</button></div></footer>
 <dialog id="modal" aria-labelledby="heading"></dialog><div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="cloud.js"></script>
 <script src="store.js"></script>
 <script src="flutter_bootstrap.js" async></script>
 </body></html>

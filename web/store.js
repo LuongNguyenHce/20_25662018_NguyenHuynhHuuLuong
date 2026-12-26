@@ -28,18 +28,18 @@ const drinks=[
 ];
 const cats=['Tất cả','Trà sữa','Matcha','Trà trái cây','Sữa & Ca cao'];
 // Milk tea and fresh milk share some drinks in the catalog.
-const V='tramayshop2',dlg=$('modal'),money=n=>n.toLocaleString('vi-VN')+' đ';
+const V='tramayshop3',dlg=$('modal'),money=n=>n.toLocaleString('vi-VN')+' đ';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replaceAll('đ','d').trim();
-let db={cart:[],fav:[],tickets:[],promo:false,seq:28},cat=0,only=false,timer,engine,edit=-1,cup;
+let db={cart:[],fav:[],promo:false},cat=0,only=false,timer,engine,edit=-1,cup;
 try{Object.assign(db,JSON.parse(localStorage.getItem(V)))}catch{}
 function notify(s){clearTimeout(timer);$('toast').textContent=s;timer=setTimeout(()=>$('toast').textContent='',2600)}
 function persist(){try{localStorage.setItem(V,JSON.stringify(db))}catch{notify('Trình duyệt chưa cho phép lưu dữ liệu.')}render()}
 const steps=['new','making','ready','done'],states=['Chờ xác nhận','Đang pha','Sẵn sàng','Hoàn tất'];
 // Offline preview or Flutter cold start. Dart takes over as soon as it is ready.
-function unit(c){return drinks[c.id][1]+(c.size==='L'?5000:0)+5000*c.pearl+7000*c.jelly}
+function unit(c){return drinks[c.id][1]+(c.size==='L'?5000:0)+tc*c.pearl+th*c.jelly}
 function calc(extra={}){
- const x={lines:db.cart,promo:db.promo,...extra};
+ const x={prices:drinks.map(d=>d[1]),tc:tc??0,th:th??0,lines:db.cart,promo:db.promo,...extra};
  if(engine)return JSON.parse(engine(JSON.stringify(x)));
  const sum=x.lines.reduce((a,c)=>a+unit(c)*c.n,0),discount=x.promo&&sum>=99000?10000:0;
  return {sum,discount,due:sum-discount,count:x.lines.reduce((a,c)=>a+c.n,0),
@@ -58,7 +58,7 @@ function render(){
  document.querySelector('.actions button').classList.toggle('liked',only||!!db.fav.length);
  $('tabs').innerHTML=cats.map((s,i)=>`<button class="${cat===i&&!only?'selected':''}" onclick="cat=${i};only=false;render()">${icon(['all','milk','leaf','fruit','cup'][i],17)}${s}</button>`).join('');
  if(only)$('tabs').innerHTML='<button class="selected" onclick="reset()">Yêu thích ×</button>'+$('tabs').innerHTML;
- let ids=drinks.map((_,i)=>i).filter(i=>(!only||db.fav.includes(i))&&(!cat||drinks[i][2]===cat||(cat===1&&[3,5].includes(i)))&&fold(drinks[i][0]+' '+drinks[i][3]).includes(fold($('query').value)));
+ let ids=drinks.map((_,i)=>i).filter(i=>(!onlineMenu||available.has(i))&&(!only||db.fav.includes(i))&&(!cat||drinks[i][2]===cat||(cat===1&&[3,5].includes(i)))&&fold(drinks[i][0]+' '+drinks[i][3]).includes(fold($('query').value)));
  const sort=$('sort').selectedIndex;
  if(sort)ids.sort((a,b)=>sort===3?drinks[a][0].localeCompare(drinks[b][0],'vi'):(drinks[a][1]-drinks[b][1])*(sort===1?1:-1));
  $('grid').innerHTML=ids.map(i=>{
@@ -75,18 +75,19 @@ function panel(title,content,foot='',back='dlg.close()'){
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0
 }
 dlg.onclick=e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}};
-function links(){panel('Trà Mây',document.querySelector('nav').innerHTML+'<button onclick="orders(true)">Quầy pha chế · Demo</button>')}
+function links(){panel('Trà Mây',document.querySelector('nav').innerHTML+'<button onclick="orders(true)">Quầy pha chế</button>')}
 function promo(){panel('Ưu đãi của Mây','<div class="box"><h3>Giảm 10.000 đ · MAY10</h3><p>Áp dụng cho đơn từ 99.000 đ khi nhận tại quầy. Mỗi đơn dùng một lần.</p></div>',`<button class="primary" onclick="db.promo=true;persist();if(db.cart.length)basket();else{browse();notify('Đã lưu mã MAY10 vào giỏ')}">Dùng mã MAY10</button>`)}
 function stepper(n,fn,min){return `<div class="step"><button aria-label="Giảm" ${n<=min?'disabled':''} onclick="${fn}(-1)">−</button><b>${n}</b><button aria-label="Tăng" ${n>=20?'disabled':''} onclick="${fn}(1)">+</button></div>`}
 function configure(id,row=-1){
  edit=row;cup=row<0?{id,size:'M',sugar:50,ice:100,pearl:false,jelly:false,n:1}:{...db.cart[row],n:1};
+ if(tc===null)cup.pearl=false;if(th===null)cup.jelly=false;
  panel(drinks[id][0],`<div class="row">${photo(id)}<div><strong>${money(drinks[id][1])}</strong><p>${drinks[id][3]}</p><small>Ảnh minh họa có thể kèm topping.</small></div></div><div id="choices"></div>`,'<div id="qty"></div><button class="primary" id="save" onclick="saveCup()"></button>',row<0?'dlg.close()':'basket()');
  choices()
 }
 function choices(){
  const group=(key,title,vals,labels)=>`<h3>${title}</h3><div class="opts">${vals.map((v,i)=>`<button class="${cup[key]===v?'selected':''}" onclick="cup.${key}='${v}'${key==='size'?'':'*1'};choices()">${labels?labels[i]:v+'%'}</button>`).join('')}</div>`;
  const topping=(k,t)=>`<button class="${cup[k]?'selected':''}" onclick="cup.${k}=!cup.${k};choices()">${cup[k]?'✓ ':''}${t}</button>`;
- $('choices').innerHTML=group('size','Kích cỡ',['M','L'],['M · 500 ml','L · 700 ml  +5.000 đ'])+group('sugar','Lượng đường',[0,30,50,70,100])+group('ice','Lượng đá',[0,50,100])+'<h3>Thêm topping</h3><div class="opts">'+topping('pearl','Trân châu đen +5.000 đ')+topping('jelly','Thạch +7.000 đ')+'</div>';
+ $('choices').innerHTML=group('size','Kích cỡ',['M','L'],['M · 500 ml','L · 700 ml  +5.000 đ'])+group('sugar','Lượng đường',[0,30,50,70,100])+group('ice','Lượng đá',[0,50,100])+'<h3>Thêm topping</h3><div class="opts">'+(tc!==null?topping('pearl','Trân châu đen +'+money(tc)):'')+(th!==null?topping('jelly','Thạch +'+money(th)):'')+'</div>';
  $('qty').innerHTML=edit<0?stepper(cup.n,'adjust',1):'';
  $('save').textContent=(edit<0?'Thêm vào giỏ · ':'Sửa 1 ly · ')+money(calc({cup}).unit*cup.n)
 }
@@ -105,7 +106,7 @@ function saveCup(){
 }
 function change(i,n){db.cart[i].n+=n;if(db.cart[i].n<=0)db.cart.splice(i,1);persist();const y=dlg.scrollTop;basket();dlg.scrollTop=y}
 const summary=c=>[c.size,c.sugar+'% đường',c.ice+'% đá',c.pearl&&'Trân châu đen',c.jelly&&'Thạch'].filter(Boolean).join(' · ');
-function lines(cart,active=false){return cart.map((c,i)=>`<div class="line"><div class="row">${photo(c.id)}<div class="details"><b>${c.n} × ${drinks[c.id][0]}</b><small>${summary(c)}</small></div><strong>${money(calc({cup:c}).unit*c.n)}</strong></div>
+function lines(cart,active=false){return cart.map((c,i)=>`<div class="line"><div class="row">${photo(c.id)}<div class="details"><b>${c.n} × ${drinks[c.id][0]}</b><small>${active&&onlineMenu&&!canSell(c)?"Tạm hết · ":""}${summary(c)}</small></div><strong>${money((active?calc({cup:c}).unit:c.unit)*c.n)}</strong></div>
  ${active?`<div class="row between">${stepper(c.n,'v'+i,1).replaceAll('v'+i+'(','change('+i+',')}<button class="link" onclick="configure(${c.id},${i})">Sửa 1 ly</button><button class="link" onclick="change(${i},-20)">Xóa dòng</button></div>`:''}</div>`).join('')}
 const totals=t=>`<div class="row between">Tạm tính <span>${money(t.sum)}</span></div>${t.discount?'<div class="row between">MAY10 <span>−10.000 đ</span></div>':''}<div class="row between total">Tổng cộng <span>${money(t.due)}</span></div>`;
 function basket(){
@@ -114,32 +115,25 @@ function basket(){
  panel('Giỏ hàng · '+t.count+' ly',lines(db.cart,true)+`<div class="box"><div class="row between"><b>MAY10 · Giảm 10.000 đ</b><button class="link" onclick="db.promo=!db.promo;persist();basket()">${db.promo?'Bỏ mã':'Áp dụng'}</button></div><small>${t.sum<99000?'Thêm '+money(99000-t.sum)+' để đủ điều kiện':db.promo?'Đã áp dụng ưu đãi':'Đơn đủ điều kiện'}</small></div>`+totals(t),'<button class="outline" onclick="browse()">Thêm món</button><button class="primary" onclick="checkout()">Đặt món · '+money(t.due)+'</button>')
 }
 function checkout(){
- panel('Nhận tại quầy',`<form id="order"><label>Người nhận<input class="field" id="customer" maxlength="45" placeholder="Ví dụ: An" required></label><label>Số điện thoại<input class="field" type="tel" id="phone" placeholder="0000000000" maxlength="16" required></label><label>Ghi chú cho quầy<textarea id="note" rows="2" maxlength="160" placeholder="Ví dụ: Để riêng topping"></textarea></label><div class="box">Thanh toán khi nhận món.<br><small>Bản thực hành lưu đơn trên trình duyệt này. Hãy dùng thông tin giả.</small></div>${totals(calc())}</form>`,'<button class="outline" onclick="basket()">Quay lại</button><button class="primary" form="order">Xác nhận đặt đơn</button>','basket()');
- $('order').onsubmit=e=>{
- e.preventDefault();
- const name=$('customer').value.trim(),phone=$('phone').value.trim(),t=calc({name,phone});
- if(t.error)return $('err').textContent=t.error;
- if(!db.cart.length)return basket();
- db.tickets.unshift({id:'TM'+String(db.seq++).padStart(3,'0'),name,tail:phone.slice(-3),note:$('note').value.trim(),time:new Date().toLocaleString('vi-VN'),lines:db.cart,status:'new',...t});
- db.cart=[];db.promo=false;persist();orders(false,true)
- }
+ if(!onlineMenu||!db.cart.every(canSell))return $('err').textContent='Kiểm tra kết nối hoặc xóa món tạm hết.';
+ if(!account)return login('pay');
+ panel('Nhận tại quầy',`<form id="order"><label>Người nhận<input class="field" id="customer" maxlength="45" placeholder="Ví dụ: An" required></label><label>Số điện thoại<input class="field" type="tel" id="phone" placeholder="0000000000" maxlength="16" required></label><label>Ghi chú cho quầy<textarea id="note" rows="2" maxlength="160" placeholder="Ví dụ: Để riêng topping"></textarea></label><div class="box">Thanh toán khi nhận món.<br><small>Đơn lưu trên Supabase. Chỉ lưu 3 số cuối điện thoại. Dùng dữ liệu giả khi thử.</small></div>${totals(calc())}</form>`,'<button class="outline" onclick="basket()">Quay lại</button><button class="primary" id="place" form="order">Xác nhận đặt đơn</button>','basket()');
+ $('order').onsubmit=submitCloud;
 }
-function orders(staff=false,success=false){
- const stats=staff?`<div class="stats"><div>Đang xử lý<b>${db.tickets.filter(o=>['new','making','ready'].includes(o.status)).length} đơn</b></div><div>Đã thu<b>${money(db.tickets.reduce((v,o)=>v+(o.status==='done'?o.due:0),0))}</b></div></div>`:'';
- const html=db.tickets.map((o,i)=>{
+function drawOrders(staff=false,success=false){
+ const stats=staff?`<div class="stats"><div>Đang xử lý<b>${tickets.filter(o=>['new','making','ready'].includes(o.status)).length} đơn</b></div><div>Đã thu<b>${money(tickets.reduce((v,o)=>v+(o.status==='done'?o.due:0),0))}</b></div></div>`:'';
+ const html=tickets.map((o,i)=>{
  const n=steps.indexOf(o.status);
  return `<section class="box"><div class="row between"><strong>#${o.id} · ${esc(o.name)}</strong><b>${states[n]||'Đã hủy'}</b></div><small>${esc(o.time)} · SĐT ***${esc(o.tail)}</small>
  ${n<0?'':'<div class="track">'+states.map((s,j)=>'<span class="'+(j<=n?'done':'')+'">'+s+'</span>').join('')+'</div>'}
  ${lines(o.lines)}${o.note?'<p>Ghi chú: '+esc(o.note)+'</p>':''}${totals(o)}
- ${staff&&n>=0&&n<3?`<button class="primary wide" onclick="advance(${i})">${['Nhận đơn và pha','Đã pha xong','Đã giao và thu tiền'][n]}</button>`:''}
+ ${staff&&n>=0&&n<3?`<button class="primary wide" onclick="updateTicket(${i},true)">${['Nhận đơn và pha','Đã pha xong','Đã giao và thu tiền'][n]}</button>`:''}
  <div class="row between">${!staff?`<button class="link" onclick="repeatOrder(${i})">Đặt lại</button>`:''}
- ${n===0?`<button class="link" onclick="cancelTicket(${i},${staff})">Hủy đơn</button>`:''}</div></section>`
+ ${n===0?`<button class="link" onclick="updateTicket(${i},${staff},true)">Hủy đơn</button>`:''}</div></section>`
  }).join('');
- panel(staff?'Quầy pha chế':success?'Đặt đơn thành công':'Đơn của tôi',`<small>${staff?'Chế độ mô phỏng trên thiết bị này':'Đọc mã đơn khi nhận món tại quầy.'}</small>`+stats+(html||empty('Chưa có đơn hàng.')),`<button class="outline" onclick="orders(${!staff})">${staff?'Đơn của tôi':'Quầy · Demo'}</button><button class="primary" onclick="browse()">Thực đơn</button>`)
+ panel(staff?'Quầy pha chế':success?'Đặt đơn thành công':'Đơn của tôi',`<div class="row between"><button class="link" onclick="orders(${staff})">Làm mới</button><button class="link" onclick="logout()">Đăng xuất</button></div><small>${esc(account.email)} · ${staff?'Thống kê tối đa 100 đơn mới nhất':'Đọc mã đơn khi nhận món tại quầy.'}</small>`+stats+(html||empty('Chưa có đơn hàng.')),`<button class="outline" onclick="orders(${!staff})">${staff?'Đơn của tôi':'Quầy pha chế'}</button><button class="primary" onclick="browse()">Thực đơn</button>`)
 }
-function advance(i){const o=db.tickets[i];o.status=calc({status:o.status}).next||o.status;persist();orders(true)}
-function cancelTicket(i,staff){if(confirm('Hủy đơn '+db.tickets[i].id+'?')){db.tickets[i].status='cancelled';persist();orders(staff)}}
-function repeatOrder(i){const lines=db.cart.map(c=>({...c}));if(db.tickets[i].lines.every(c=>merge(lines,c))){db.cart=lines;persist();basket()}else $('err').textContent='Vượt 20 ly cùng công thức. Vui lòng kiểm tra giỏ.'}
+function repeatOrder(i){if(!onlineMenu||!tickets[i].lines.every(canSell))return $("err").textContent="Món cũ không còn sẵn sàng.";const lines=db.cart.map(c=>({...c}));if(tickets[i].lines.every(({unit,...c})=>merge(lines,c))){db.cart=lines;persist();basket()}else $('err').textContent='Vượt 20 ly cùng công thức. Vui lòng kiểm tra giỏ.'}
 window.addEventListener('scroll',()=>{const on=$('menu').getBoundingClientRect().top<120;document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',i===Number(on)))});
 window.addEventListener('storage',e=>{if(e.key===V&&e.newValue){db=JSON.parse(e.newValue);dlg.close();render();notify('Đã đồng bộ thay đổi từ thẻ khác')}});
-render();
+boot();

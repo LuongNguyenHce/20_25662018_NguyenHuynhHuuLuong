@@ -28,10 +28,10 @@ typedef Cup = ({
   bool pearl, bool jelly,
 });
 
-int price(Cup c) {
+int price(Cup c, {int pearlPrice = 5000, int jellyPrice = 7000}) {
   final large = c.size == 'L' ? 5000 : 0;
-  final pearl = c.pearl ? 5000 : 0;
-  final jelly = c.jelly ? 7000 : 0;
+  final pearl = c.pearl ? pearlPrice : 0;
+  final jelly = c.jelly ? jellyPrice : 0;
   return c.drink.price + large + pearl + jelly;
 }
 
